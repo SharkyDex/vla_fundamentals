@@ -38,44 +38,68 @@
   </nav></header>
   <main>
     <section class="landing-hero" aria-labelledby="landing-title">
-      <div>
-        <h1 id="landing-title">Understanding VLA models</h1>
+      <div class="landing-hero-copy">
+        <h1 id="landing-title">Understanding<br>VLA models</h1>
         <p>Explore how vision-language-action models turn images and instructions into robot commands, one interactive lesson at a time.</p>
-        <div class="landing-cta"><a href="logits/index.html">Start with Logits →</a><a href="#model-architectures">Explore the models</a></div>
+        <div class="landing-cta">
+          <a href="logits/index.html">Start with Logits <span aria-hidden="true">→</span></a>
+          <a href="#model-architectures">Explore the models</a>
+        </div>
       </div>
-      <figure class="landing-flow" aria-label="How a vision-language-action model processes inputs">
-        <ol><li>Images and instructions</li><li>Tokens and embeddings</li><li>Attention and transformer layers</li><li>Action tokens or continuous commands</li></ol>
+      <figure class="landing-flow" aria-label="Camera images and instructions combine in a model that produces robot actions">
+        <div class="landing-flow-inputs">
+          <div class="landing-flow-node"><span class="landing-flow-icon landing-flow-patches" aria-hidden="true"></span><strong>Camera image</strong></div>
+          <div class="landing-flow-node"><span class="landing-flow-icon landing-flow-text" aria-hidden="true"></span><strong>Instruction</strong></div>
+        </div>
+        <div class="landing-flow-join" aria-hidden="true"></div>
+        <div class="landing-flow-node landing-flow-core"><strong>Vision-language-action model</strong><span>Embeddings · Attention · Transformer</span></div>
+        <div class="landing-flow-arrow" aria-hidden="true"></div>
+        <div class="landing-flow-node landing-flow-result"><strong>Robot action</strong><span>Discrete tokens or a continuous chunk</span></div>
       </figure>
     </section>
     <div class="landing-sections">
-    <section aria-labelledby="lessons">
-      <h2 id="lessons">Fundamentals</h2>
-      <div class="card-grid">
-        <a class="card" href="logits/index.html"><div><h3>Logits</h3><p>Change a feature and see how weights and biases determine two raw scores.</p></div><span class="arr" aria-hidden="true">↗</span></a>
-        <a class="card" href="embeddings/index.html"><div><h3>Embeddings</h3><p>Follow a word and an image patch as each becomes a vector.</p></div><span class="arr" aria-hidden="true">↗</span></a>
-        <a class="card" href="tokens/index.html"><div><h3>Tokens</h3><p>See which tokens represent input and which ones the model adds itself.</p></div><span class="arr" aria-hidden="true">↗</span></a>
-        <a class="card" href="attention/index.html"><div><h3>Attention</h3><p>Pick a token and see how its query compares with each key to assign attention weights.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-        <a class="card" href="transformers/index.html"><div><h3>Transformers</h3><p>Follow token vectors through attention, residual connections, and a feed-forward network.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-        <a class="card" href="vision-transformers/index.html"><div><h3>Vision Transformers</h3><p>Follow image patches into the encoder and compare CLS with pooling.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-        <a class="card" href="clip/index.html"><div><h3>CLIP</h3><p>Match an image to captions and see how softmax makes the captions compete.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-        <a class="card" href="siglip/index.html"><div><h3>SigLIP</h3><p>Score the same image–text pairs independently with sigmoid.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-        <a class="card" href="action-chunks/index.html"><div><h3>Action Chunks</h3><p>Predict four moves, execute two, and replan when the target moves.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-        <a class="card" href="vaes/index.html"><div><h3>VAEs</h3><p>Encode an image as a latent distribution, sample from it, and decode the result.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-        <a class="card" href="diffusion/index.html"><div><h3>Diffusion</h3><p>Add noise to a tiny image, then run the denoiser one step at a time.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-        <a class="card" href="flow-matching/index.html"><div><h3>Flow Matching</h3><p>Follow a velocity field to move noise toward a data distribution.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-      </div>
-    </section>
-    <section aria-labelledby="model-architectures">
-      <h2 id="model-architectures">VLA architectures</h2>
-      <div class="card-grid">
-        <a class="card" href="rt-2/index.html"><div><h3>RT-2</h3><p>Follow a camera image and instruction into a vision-language model that predicts action tokens.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-        <a class="card" href="openvla/index.html"><div><h3>OpenVLA</h3><p>Combine two image encoders with a language decoder to predict seven action tokens.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-        <a class="card" href="pi-0/index.html"><div><h3>π₀</h3><p>Follow a flow matching action expert as it turns noise into a continuous action chunk.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-        <a class="card" href="smolvla/index.html"><div><h3>SmolVLA</h3><p>Explore how cross-attention and causal self-attention shape a continuous action chunk.</p></div><span class="arr" aria-hidden="true">&#8599;</span></a>
-      </div>
-    </section>
+      <section aria-labelledby="lessons">
+        <h2 id="lessons">Fundamentals</h2>
+        <div class="landing-groups">
+          <section class="landing-group" aria-labelledby="landing-group-0">
+            <h3 id="landing-group-0">Representation</h3>
+            <ul>
+              <li><a class="landing-topic" href="logits/index.html"><strong>Logits</strong><span>See where a model’s raw scores come from.</span><span class="landing-link-arrow" aria-hidden="true">→</span></a></li>
+              <li><a class="landing-topic" href="tokens/index.html"><strong>Tokens</strong><span>Explore text, patch, CLS, and register tokens.</span><span class="landing-link-arrow" aria-hidden="true">→</span></a></li>
+              <li><a class="landing-topic" href="embeddings/index.html"><strong>Embeddings</strong><span>Turn words and image patches into vectors.</span><span class="landing-link-arrow" aria-hidden="true">→</span></a></li>
+              <li><a class="landing-topic" href="attention/index.html"><strong>Attention</strong><span>Trace queries, keys, values, and attention weights.</span><span class="landing-link-arrow" aria-hidden="true">→</span></a></li>
+            </ul>
+          </section>
+          <section class="landing-group" aria-labelledby="landing-group-1">
+            <h3 id="landing-group-1">Transformers and vision</h3>
+            <ul>
+              <li><a class="landing-topic" href="transformers/index.html"><strong>Transformers</strong><span>Step through a transformer block.</span><span class="landing-link-arrow" aria-hidden="true">→</span></a></li>
+              <li><a class="landing-topic" href="vision-transformers/index.html"><strong>Vision Transformers</strong><span>Follow image patches through an encoder.</span><span class="landing-link-arrow" aria-hidden="true">→</span></a></li>
+              <li><a class="landing-topic" href="clip/index.html"><strong>CLIP</strong><span>Match images and captions with softmax.</span><span class="landing-link-arrow" aria-hidden="true">→</span></a></li>
+              <li><a class="landing-topic" href="siglip/index.html"><strong>SigLIP</strong><span>Score image–text pairs with sigmoid.</span><span class="landing-link-arrow" aria-hidden="true">→</span></a></li>
+            </ul>
+          </section>
+          <section class="landing-group" aria-labelledby="landing-group-2">
+            <h3 id="landing-group-2">Generating actions</h3>
+            <ul>
+              <li><a class="landing-topic" href="action-chunks/index.html"><strong>Action Chunks</strong><span>Predict, execute, and replan a sequence.</span><span class="landing-link-arrow" aria-hidden="true">→</span></a></li>
+              <li><a class="landing-topic" href="vaes/index.html"><strong>VAEs</strong><span>Sample a latent vector and reconstruct an image.</span><span class="landing-link-arrow" aria-hidden="true">→</span></a></li>
+              <li><a class="landing-topic" href="diffusion/index.html"><strong>Diffusion</strong><span>Add noise and reverse it one step at a time.</span><span class="landing-link-arrow" aria-hidden="true">→</span></a></li>
+              <li><a class="landing-topic" href="flow-matching/index.html"><strong>Flow Matching</strong><span>Follow velocity arrows from noise toward data.</span><span class="landing-link-arrow" aria-hidden="true">→</span></a></li>
+            </ul>
+          </section>
+        </div>
+      </section>
+      <section aria-labelledby="model-architectures">
+        <h2 id="model-architectures">VLA architectures</h2>
+        <div class="landing-model-grid">
+          <a class="landing-model" href="rt-2/index.html"><h3>RT-2</h3><p>A vision-language model emits robot actions as tokens.</p><span class="landing-link-arrow" aria-hidden="true">↗</span></a>
+          <a class="landing-model" href="openvla/index.html"><h3>OpenVLA</h3><p>Two image encoders feed a decoder that predicts seven action tokens.</p><span class="landing-link-arrow" aria-hidden="true">↗</span></a>
+          <a class="landing-model" href="pi-0/index.html"><h3>π₀</h3><p>An action expert refines noise into a continuous chunk.</p><span class="landing-link-arrow" aria-hidden="true">↗</span></a>
+          <a class="landing-model" href="smolvla/index.html"><h3>SmolVLA</h3><p>A compact backbone conditions a flow matching action expert.</p><span class="landing-link-arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </section>
     </div>
-    <footer class="landing-footer">VLA Fundamentals · Interactive lessons and model walkthroughs</footer>
   </main>
 </body>
 </html>
