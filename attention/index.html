@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attention | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script src="lesson.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="index.html" aria-current="page">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>Attention</h1>
+    <p class="lede">Attention lets a <a href="../tokens/index.html">token</a> update its representation by taking a weighted mix of information from the same sequence. The weights depend on which token is being updated.</p>
+    <section class="lab attention-lab" aria-labelledby="demo-title">
+      <h2 id="demo-title">Which words does each token attend to?</h2>
+      <p>Select a token from the sentence “The cat slept.” Try <strong>cat</strong> and then <strong>slept</strong> to see how the weights change when a different token supplies the query.</p>
+      <div class="choices attention-choices" role="group" aria-label="Token to use as the query">
+        <button class="choice" type="button" data-query="0" aria-pressed="true">The</button>
+        <button class="choice" type="button" data-query="1" aria-pressed="false">cat</button>
+        <button class="choice" type="button" data-query="2" aria-pressed="false">slept</button>
+      </div>
+      <div class="attention-query">
+        <h3>Query <span id="query-token"></span></h3>
+        <p><span class="values" id="query-vector"></span> <span>The query represents what the selected token is looking for.</span></p>
+      </div>
+      <h3>Compare keys and mix values</h3>
+      <p>Each <strong>key</strong> is matched against the query. A better match gets a larger attention weight. Each <strong>value</strong> is the information that gets mixed in, in proportion to its weight.</p>
+      <ul class="attention-rows" id="attention-rows" aria-label="Attention weights and vectors"></ul>
+      <template id="attention-row">
+        <li class="attention-row">
+          <strong class="attention-token"></strong>
+          <div class="attention-weight">
+            <div class="attention-track" aria-hidden="true"><div class="attention-fill"></div></div>
+            <span class="attention-percent"></span>
+          </div>
+          <div class="attention-vectors">
+            <span>Key <span class="values attention-key"></span></span>
+            <span>Value <span class="values attention-value"></span></span>
+          </div>
+        </li>
+      </template>
+      <section class="attention-flow" aria-labelledby="flow-title">
+        <h3 id="flow-title">Follow the query, keys, and values</h3>
+        <p>The selected word supplies one query. It compares with a key from every word, including itself. Softmax turns the three scores into weights. Each weight scales the value from the same word as its key.</p>
+        <figure class="qkv-diagram" aria-labelledby="flow-title">
+          <div class="qkv-node qkv-query">
+            <strong>Query from <span id="flow-query-word"></span></strong>
+            <span class="values" id="flow-query-vector"></span>
+          </div>
+          <div class="qkv-connector" aria-hidden="true"></div>
+          <ol class="qkv-branches" id="qkv-branches" aria-label="Key and value paths"></ol>
+          <div class="qkv-connector" aria-hidden="true"></div>
+          <div class="qkv-node qkv-output">
+            <strong>Add the three contributions</strong>
+            <span>Output for <span id="flow-output-word"></span> <span class="values" id="mixed-value"></span></span>
+          </div>
+        </figure>
+        <template id="qkv-branch">
+          <li>
+            <div class="qkv-card">
+              <div class="qkv-key"><strong>Key from <span data-flow-word></span></strong><span class="values"></span></div>
+              <div class="qkv-match">
+                <span>Score <span class="qkv-score"></span></span>
+                <span aria-hidden="true">↓</span>
+                <strong>Weight <span class="qkv-weight"></span></strong>
+              </div>
+              <div class="qkv-value"><strong>× Value from <span data-flow-word></span></strong><span class="values"></span></div>
+              <div class="qkv-contribution"><span>Contribution</span><span class="values"></span></div>
+            </div>
+          </li>
+        </template>
+      </section>
+      <section class="attention-flow" aria-labelledby="all-flow-title">
+        <h3 id="all-flow-title">Follow Q, K, and V through attention</h3>
+        <p>Trace a Q to its three QK circles. Each QK circle also receives the K from its own word. The score becomes a weight in the matrix, and that weight scales the matching V. Select a Q to emphasize its paths, or a QK circle to see that entry’s calculation.</p>
+        <figure class="qkv-sketch qkv-sketch-expanded" aria-labelledby="all-flow-title">
+          <canvas id="qkv-sketch-wires" aria-hidden="true"></canvas>
+          <ol class="qkv-sketch-words" id="qkv-sketch-words" aria-label="Word queries and keys"></ol>
+          <ol class="qkv-sketch-rows" id="qkv-sketch-rows" aria-label="Three query rows with nine matches and three summed outputs"></ol>
+          <figcaption class="qkv-sketch-readout" aria-live="polite">
+            <strong id="qkv-sketch-entry"></strong>
+            <dl>
+              <div><dt>Score</dt><dd id="qkv-sketch-entry-score"></dd></div>
+              <div><dt>Matrix weight</dt><dd id="qkv-sketch-entry-weight"></dd></div>
+              <div><dt>Weighted value</dt><dd id="qkv-sketch-entry-value"></dd></div>
+            </dl>
+          </figcaption>
+        </figure>
+        <template id="qkv-sketch-word">
+          <li>
+            <strong class="qkv-sketch-word"></strong>
+            <div class="qkv-sketch-nodes">
+              <button class="qkv-sketch-circle qkv-sketch-query" type="button">Q</button>
+              <span class="qkv-sketch-circle qkv-sketch-key">K</span>
+            </div>
+          </li>
+        </template>
+        <template id="qkv-sketch-row">
+          <li class="qkv-sketch-row">
+            <h4 class="qkv-sketch-row-title"></h4>
+            <ol class="qkv-sketch-matches" aria-label="Three query–key matches"></ol>
+            <div class="qkv-sketch-output"><strong></strong><span class="values"></span></div>
+          </li>
+        </template>
+        <template id="qkv-sketch-match">
+          <li>
+            <button class="qkv-sketch-circle qkv-sketch-qk" type="button">QK</button>
+            <span class="qkv-sketch-score"></span>
+            <strong class="qkv-sketch-weight"></strong>
+            <span class="qkv-sketch-value">V<sub></sub></span>
+            <span class="qkv-sketch-contribution"></span>
+          </li>
+        </template>
+      </section>
+      <p id="attention-announcement" class="attention-sr-only" aria-live="polite"></p>
+      <noscript><p>Enable JavaScript to explore the attention weights.</p></noscript>
+      <section class="attention-map" aria-labelledby="map-title">
+        <h3 id="map-title">Attention heatmap</h3>
+        <p>Read across a row to see where one query puts its attention. Each column is a key token. Darker cells show larger weights. Select a row label to change the query above.</p>
+        <table id="attention-map" class="attention-matrix heatmap">
+          <caption>Attention weights A after softmax · 3 × 3</caption>
+        </table>
+      </section>
+      <details class="attention-math attention-matrix-panel">
+        <summary>Show the matrices</summary>
+        <p>Stack the vectors from all three tokens to form <strong>Q</strong> (queries), <strong>K</strong> (keys), and <strong>V</strong> (values). Each row is a token and each column is a vector component.</p>
+        <div class="attention-matrix-grid">
+          <table id="query-matrix" class="attention-matrix"><caption>Q · Queries · 3 × 2</caption></table>
+          <table id="key-matrix" class="attention-matrix"><caption>K · Keys · 3 × 2</caption></table>
+          <table id="value-matrix" class="attention-matrix"><caption>V · Values · 3 × 2</caption></table>
+        </div>
+        <p>Multiply <strong>Q</strong> by <strong>K<sup>T</sup></strong> to get one dot product per query–key pair. Divide by √2 to get the score matrix <strong>S</strong>. Apply softmax to each row of <strong>S</strong> to get <strong>A</strong>, shown in the heatmap above. Multiplying <strong>A</strong> by <strong>V</strong> gives one mixed vector per query.</p>
+        <div class="attention-matrix-grid">
+          <table id="score-matrix" class="attention-matrix"><caption>S = QK<sup>T</sup> / √2 · 3 × 3</caption></table>
+          <table id="output-matrix" class="attention-matrix"><caption>Output = AV · 3 × 2</caption></table>
+        </div>
+      </details>
+      <details class="attention-math">
+        <summary>Show the calculation</summary>
+        <ol>
+          <li><strong>Score each key.</strong> Take the dot product of the query and key, then divide by the square root of the key size. Each key here has two numbers, so the divisor is √2.
+            <p class="attention-equation"><code id="score-example"></code></p></li>
+          <li><strong>Normalize the scores.</strong> Softmax exponentiates each score and divides it by the sum of all exponentiated scores. The resulting weights add to 1.
+            <p class="attention-equation"><code>weightⱼ = exp(scoreⱼ) / Σᵢ exp(scoreᵢ)</code></p></li>
+          <li><strong>Mix the values.</strong> Multiply each value vector by its weight and add the results.
+            <p class="attention-equation"><code id="mix-example"></code></p></li>
+        </ol>
+        <p class="note">The display rounds the numbers. The calculation uses the full values.</p>
+      </details>
+    </section>
+    <section class="lab" aria-labelledby="model-title">
+      <h2 id="model-title">Where do queries, keys, and values come from?</h2>
+      <p>In a trained transformer, each token's representation goes through three learned linear projections to produce its query, key, and value vectors. This activity uses small, hand-picked vectors so you can follow the calculation.</p>
+      <p>This is <strong>self-attention</strong> because the queries, keys, and values come from the same sequence. This example lets every token attend to every position, including itself.</p>
+    </section>
+    <section class="lab" aria-labelledby="multihead-title">
+      <h2 id="multihead-title">Multi-head attention</h2>
+      <p>Both heads read the same three input tokens. Each head uses its own learned projections to produce Q, K, and V, so the same query word can give very different weights across heads. The vectors here are hand-picked to make the difference easy to see.</p>
+      <p>Select <strong>cat</strong>, then switch heads. Follow the highlighted row to see how the weight moves between words.</p>
+      <div class="multihead-controls">
+        <div class="multihead-control">
+          <strong>Query</strong>
+          <div class="choices" role="group" aria-label="Query for comparing heads">
+            <button class="choice" type="button" data-query="0" aria-pressed="true">The</button>
+            <button class="choice" type="button" data-query="1" aria-pressed="false">cat</button>
+            <button class="choice" type="button" data-query="2" aria-pressed="false">slept</button>
+          </div>
+        </div>
+        <div class="multihead-control">
+          <strong>Head</strong>
+          <div class="choices" role="group" aria-label="Attention head">
+            <button class="choice" type="button" data-head="0" aria-pressed="true">Head 1</button>
+            <button class="choice" type="button" data-head="1" aria-pressed="false">Head 2</button>
+          </div>
+        </div>
+      </div>
+      <table id="multihead-matrix-0" class="attention-matrix heatmap multihead-matrix">
+        <caption>Head 1 · Attention weights</caption>
+      </table>
+      <table id="multihead-matrix-1" class="attention-matrix heatmap multihead-matrix" hidden>
+        <caption>Head 2 · Attention weights</caption>
+      </table>
+      <p id="multihead-summary" class="multihead-summary" aria-live="polite"></p>
+      <details class="attention-math multihead-output">
+        <summary>How the heads combine</summary>
+        <p>Each head makes its own weighted mix of V. The transformer joins those vectors end to end and applies a learned output projection to get one vector for the selected token.</p>
+        <p><strong>Head 1</strong> <span class="values" id="multihead-output-0"></span> <strong>Head 2</strong> <span class="values" id="multihead-output-1"></span></p>
+        <p><strong>Joined vector</strong> <span class="values" id="multihead-output-joined"></span></p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

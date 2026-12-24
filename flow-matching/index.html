@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flow Matching | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script src="lesson.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="index.html" aria-current="page">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>Flow Matching</h1>
+    <p class="lede">Flow matching trains a model to predict a velocity for a point at a given time. Start with noise and follow those velocities to move the samples toward the data distribution.</p>
+    <section class="lab" aria-labelledby="flow-title">
+      <h2 id="flow-title">Move noise toward data</h2>
+      <p>Step forward and follow the orange point. Each arrow shows the direction and distance a point will move on the next step. The dashed outline marks the target distribution.</p>
+      <div class="flow-actions">
+        <button type="button" class="choice" id="flow-back" disabled>Back</button>
+        <button type="button" class="choice flow-primary" id="flow-next">Next step</button>
+        <button type="button" class="choice" id="flow-reset">Draw new noise</button>
+        <label><input type="checkbox" id="flow-arrows" checked> Show arrows</label>
+      </div>
+      <figure class="flow-figure">
+        <canvas id="flow-plot" role="img" aria-label="Samples moving from a noise distribution to a target distribution"></canvas>
+        <figcaption class="flow-legend"><span><i class="flow-sample-key"></i> Samples</span><span><i class="flow-track-key"></i> Tracked sample</span><span><i class="flow-target-key"></i> Target outline</span></figcaption>
+      </figure>
+      <p class="flow-status" id="flow-status" aria-live="polite"></p>
+      <p><code id="flow-step-math"></code></p>
+      <p class="note">This two-dimensional example uses a known velocity field to move a round Gaussian into an offset, narrow one. A trained model learns the field from data.</p>
+      <noscript><p>Enable JavaScript to step through the example.</p></noscript>
+    </section>
+    <section class="lab" aria-labelledby="flow-compare">
+      <h2 id="flow-compare">How this differs from diffusion</h2>
+      <div class="flow-compare-grid">
+        <div><h3>Diffusion</h3><p>The earlier lesson adds noise in a forward process. To generate, start with noise and repeatedly use a model’s denoising estimate to reverse that process.</p></div>
+        <div><h3>Flow matching</h3><p>Train a model to predict the velocity along a chosen path from noise to data. To generate, start with noise and integrate the velocity field over time.</p></div>
+      </div>
+      <p class="note">Both approaches can generate from noise. Flow matching can use straight paths like this example or paths related to diffusion. <a href="../diffusion/index.html">Revisit the Diffusion lesson</a> · <a href="https://arxiv.org/abs/2210.02747">Read the Flow Matching paper</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

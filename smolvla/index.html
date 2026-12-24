@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmolVLA | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../pi-0/lesson.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script src="lesson.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="index.html" aria-current="page">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>SmolVLA</h1>
+    <p class="lede">SmolVLA uses a compact vision-language backbone and a flow matching action expert. The expert refines a noisy chunk of future actions while reading what the robot sees, what it is asked to do, and its current state.</p>
+    <section class="lab" aria-labelledby="smol-flow-title">
+      <h2 id="smol-flow-title">How the action expert reads the observation</h2>
+      <figure class="pi-flow smol-flow" aria-labelledby="smol-flow-title">
+        <div class="pi-streams">
+          <div class="pi-stream">
+            <div class="pi-node"><strong>Camera images, instruction, robot state</strong><span>SigLIP image features, text tokens, and a projected state token</span></div>
+            <span class="pi-arrow" aria-hidden="true">↓</span>
+            <div class="pi-node"><strong>Early SmolVLM2 features</strong><span>Process the observation through the first half of the language layers</span></div>
+          </div>
+          <div class="pi-stream">
+            <div class="pi-node"><strong>Gaussian noise</strong><span>One noisy vector for each future action</span></div>
+            <span class="pi-arrow" aria-hidden="true">↓</span>
+            <div class="pi-node"><strong>Noisy action embeddings</strong><span>Include the current flow time</span></div>
+          </div>
+        </div>
+        <div class="pi-merge" aria-hidden="true">↓</div>
+        <div class="smol-expert">
+          <h3>Flow matching action expert</h3>
+          <div class="pi-node"><strong>Cross-attention block</strong><span>Action queries read keys and values from the observation features</span></div>
+          <span class="pi-arrow" aria-hidden="true">↓</span>
+          <div class="pi-node"><strong>Causal self-attention block</strong><span>Each action reads itself and the earlier actions in the chunk</span></div>
+          <p class="note">The expert interleaves these two block types.</p>
+        </div>
+        <div class="pi-arrow" aria-hidden="true">↓</div>
+        <div class="pi-node"><strong>Predict velocities for the whole chunk</strong><span>Apply the update, feed the updated actions back to the expert, and repeat until the chunk is ready</span></div>
+      </figure>
+      <p class="note">The paper uses the global image with reduced visual tokens and keeps the first half of the VLM’s language layers for efficiency. <a href="https://arxiv.org/html/2506.01844#S3.SS1">SmolVLA paper, section 3.1</a>.</p>
+    </section>
+    <section class="lab" aria-labelledby="smol-demo-title">
+      <h2 id="smol-demo-title">Generate and inspect a chunk</h2>
+      <p>Run a flow step to update all four future actions. Select an action, then switch attention views to see which inputs that action can read.</p>
+      <div class="pi-controls">
+        <label for="smol-task">Instruction</label>
+        <select id="smol-task"><option value="left">Move toward the left block</option><option value="right">Move toward the right block</option></select>
+        <button id="smol-step" class="choice pi-primary" type="button">Run one flow step</button>
+        <button id="smol-restart" class="choice" type="button">Restart from same noise</button>
+      </div>
+      <p id="smol-status" class="pi-status" aria-live="polite"></p>
+      <ol id="smol-actions" class="pi-actions smol-actions" aria-label="Four action vectors"></ol>
+      <div class="smol-inspector">
+        <h3>Attention inputs for the selected action</h3>
+        <div class="choices" role="group" aria-label="Attention view">
+          <button id="smol-cross" type="button" class="choice" aria-pressed="true">Cross-attention</button>
+          <button id="smol-self" type="button" class="choice" aria-pressed="false">Causal self-attention</button>
+        </div>
+        <ul id="smol-attention" class="smol-context" aria-label="Keys and values available to the query"></ul>
+        <p id="smol-context-note" aria-live="polite"></p>
+      </div>
+      <p class="note">A toy velocity rule drives the four vectors. The attention view shows which inputs are allowed by each block, while the numeric example illustrates how a chunk is refined.</p>
+      <noscript><p>Enable JavaScript to run the flow steps.</p></noscript>
+    </section>
+    <section class="lab" aria-labelledby="smol-compare-title">
+      <h2 id="smol-compare-title">SmolVLA and π₀</h2>
+      <p>Both use flow matching to turn noise into a continuous action chunk. They organize observation and action attention differently.</p>
+      <table class="pi-compare">
+        <thead><tr><th scope="col">Component</th><th scope="col">SmolVLA</th><th scope="col">π₀</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">VLM</th><td>SmolVLM2, using early language layers</td><td>PaliGemma</td></tr>
+          <tr><th scope="row">Robot state</th><td>Projected into the VLM input sequence</td><td>Processed by the action expert</td></tr>
+          <tr><th scope="row">Observation context</th><td>Action queries read VLM keys and values in dedicated cross-attention blocks</td><td>Observation and action positions interact through shared self-attention</td></tr>
+          <tr><th scope="row">Within the action chunk</th><td>Causal self-attention reads the current and earlier action positions</td><td>Bidirectional attention within the action block</td></tr>
+        </tbody>
+      </table>
+      <p class="note"><a href="../pi-0/index.html">π₀ lesson</a> · <a href="https://arxiv.org/html/2410.24164">π₀ paper</a></p>
+    </section>
+  </main>
+</body>
+</html>

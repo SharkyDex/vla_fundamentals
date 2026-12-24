@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RT-2 | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script src="lesson.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="index.html" aria-current="page">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>RT-2</h1>
+    <p class="lede">RT-2 turns a pretrained vision-language model into a robot policy by teaching it to output robot actions as tokens. The input is a camera image and a task instruction. The output is an action the robot can execute.</p>
+    <section class="lab" aria-labelledby="rt-flow-title">
+      <h2 id="rt-flow-title">From a camera image to a robot action</h2>
+      <ol class="rt-flow" aria-label="RT-2 inference pipeline">
+        <li><strong>Inputs</strong><span>Camera image</span><span>Task instruction</span></li>
+        <li><strong>Vision-language backbone</strong><span>Encode the image and instruction</span><span>PaLI-X or PaLM-E</span></li>
+        <li><strong>Token decoder</strong><span>Predict the next token from the inputs and earlier tokens</span><span>Restrict decoding to action tokens</span></li>
+        <li><strong>Action tokens</strong><span>Read eight fields in order</span><span>Convert the bins to control values</span></li>
+        <li><strong>Robot controller</strong><span>Execute one action</span><span>Observe again for the next action</span></li>
+      </ol>
+      <p class="note">The diagram shows the inference flow shared across the two RT-2 variants. They use different backbones and different vocabulary tokens for the action bins. <a href="https://robotics-transformer2.github.io/assets/rt2.pdf#page=5">RT-2 paper, section 3</a>.</p>
+    </section>
+    <section class="lab" aria-labelledby="rt-demo-title">
+      <h2 id="rt-demo-title">From an instruction to eight tokens</h2>
+      <p>Choose a target and reveal the tokens in order. Try swapping the blocks while keeping the instruction fixed. The camera view changes where the first action should go.</p>
+      <div class="rt-demo">
+        <div>
+          <h3>Camera view</h3>
+          <div id="rt-scene" class="rt-scene" role="img" aria-label="Top-down toy camera view">
+            <div id="rt-red" class="rt-object rt-red">Red</div>
+            <div id="rt-blue" class="rt-object rt-blue">Blue</div>
+            <div id="rt-gripper" class="rt-gripper">Gripper</div>
+          </div>
+        </div>
+        <div class="rt-demo-controls">
+          <label for="rt-instruction"><strong>Instruction</strong></label>
+          <select id="rt-instruction">
+            <option value="red">Move toward the red block</option>
+            <option value="blue">Move toward the blue block</option>
+          </select>
+          <div class="rt-buttons">
+            <button type="button" class="choice" id="rt-swap">Swap blocks</button>
+            <button type="button" class="choice rt-primary" id="rt-next">Reveal next token</button>
+            <button type="button" class="choice" id="rt-all">Reveal all</button>
+          </div>
+          <p class="note">A toy rule supplies the token values for this tabletop illustration. Numeric tokens illustrate the PaLI-X convention.</p>
+        </div>
+      </div>
+      <h3>Predicted action</h3>
+      <ol class="rt-tokens" id="rt-tokens" aria-label="Eight action fields"></ol>
+      <p class="rt-status" id="rt-status" aria-live="polite"></p>
+      <noscript><p>Enable JavaScript to reveal the action tokens.</p></noscript>
+    </section>
+    <section class="lab" aria-labelledby="rt-training-title">
+      <h2 id="rt-training-title">Why these tokens represent movement</h2>
+      <p>RT-2 co-fine-tunes on robot demonstrations and vision-language data. Robot examples teach the model to predict action tokens in response to images and instructions. During execution, a vocabulary restriction keeps the output in the action-token set.</p>
+      <p>One action has eight fields. The first signals whether to terminate. The remaining seven use 256 bins each for three position changes, three rotation changes, and the gripper opening. The eight tokens describe one action, with a new prediction after the next observation. <a href="https://arxiv.org/abs/2307.15818">Read the original RT-2 paper</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

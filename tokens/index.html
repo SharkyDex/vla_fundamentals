@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tokens | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="lesson.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="index.html" aria-current="page">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>Tokens</h1>
+    <p class="lede">A transformer works with a sequence of items called <strong>tokens</strong>. An <a href="../embeddings/index.html">embedding</a> is the vector of numbers used to represent a token. What a token stands for depends on where it came from.</p>
+
+    <section class="lab" aria-labelledby="text-title">
+      <h2 id="text-title">Text tokens</h2>
+      <p>A tokenizer breaks text into units. A token can be a word, part of a word, or a punctuation mark. In this toy example, <em>walking!</em> becomes three tokens.</p>
+      <div class="token-row" aria-label="Three example text tokens">
+        <span class="token-chip">walk</span><span class="token-chip">ing</span><span class="token-chip">!</span>
+      </div>
+      <p class="note">Each of these tokens has an ID. The model looks up the token's starting vector using that ID. The actual split depends on the tokenizer.</p>
+    </section>
+
+    <section class="lab" aria-labelledby="vision-title">
+      <h2 id="vision-title">Build a vision token sequence</h2>
+      <p>Start with a tiny image divided into four patches. Each patch becomes one token after its pixels are projected into a vector. Add the special tokens below, then select any token to see its role.</p>
+      <div class="vision-demo">
+        <div>
+          <h3>Image patches</h3>
+          <div class="token-patches" role="group" aria-label="Image patches">
+            <button type="button" class="visual-patch" aria-pressed="true" aria-label="Patch P1, top left" data-patch="1"><span>P1</span></button>
+            <button type="button" class="visual-patch" aria-pressed="false" aria-label="Patch P2, top right" data-patch="2"><span>P2</span></button>
+            <button type="button" class="visual-patch" aria-pressed="false" aria-label="Patch P3, bottom left" data-patch="3"><span>P3</span></button>
+            <button type="button" class="visual-patch" aria-pressed="false" aria-label="Patch P4, bottom right" data-patch="4"><span>P4</span></button>
+          </div>
+        </div>
+        <div>
+          <h3>Transformer input</h3>
+          <div class="token-controls">
+            <label><input type="checkbox" id="include-cls"> Add a CLS (classification) token</label>
+            <label><input type="checkbox" id="include-registers"> Add two register tokens</label>
+          </div>
+          <div id="sequence" class="token-row" role="group" aria-label="Transformer input tokens"></div>
+          <output id="token-count" class="note" aria-live="polite">4 tokens</output>
+        </div>
+      </div>
+      <div class="token-detail" aria-live="polite">
+        <h3 id="token-role">Patch token P1</h3>
+        <p id="token-origin"></p>
+        <p id="token-use"></p>
+      </div>
+      <p class="note">This is an example layout. The number and order of special tokens vary by model. Some vision transformers use an image-wide summary built by pooling the patch outputs instead of a CLS token. <a href="https://arxiv.org/abs/2010.11929">Vision Transformer paper</a> · <a href="https://arxiv.org/abs/2309.16588">Register tokens paper</a></p>
+    </section>
+
+    <section class="lab" aria-labelledby="other-title">
+      <h2 id="other-title">Other tokens you may see</h2>
+      <p><strong>Special text tokens.</strong> A beginning token can mark the start of text, an end token can mark its end, and padding can fill unused positions when sequences are batched together.</p>
+      <p><strong>State and action tokens.</strong> Some VLA architectures project robot measurements into state tokens. An action token might be a discrete command bin the model predicts or a vector for an action step that is processed inside the model. <a href="https://arxiv.org/abs/2406.09246">OpenVLA paper</a> · <a href="https://arxiv.org/abs/2410.24164">π₀ paper</a></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+.flow-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: .8rem 0; }
+.flow-actions button { min-height: 2.5rem; }
+.flow-actions .flow-primary { background: var(--accent); color: white; border-color: var(--accent); }
+.flow-actions button:disabled { opacity: .55; cursor: default; }
+.flow-actions label { display: flex; align-items: center; margin-left: .2rem; gap: .3rem; }
+.flow-actions input { accent-color: var(--accent); }
+.flow-figure { margin: .75rem 0; }
+.flow-figure canvas { display: block; width: 100%; height: clamp(13rem, 44vw, 21rem); border: 1px solid var(--line); border-radius: .55rem; background: #f8fcf9; }
+.flow-legend { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin-top: .45rem; font-size: .82rem; color: var(--muted); }
+.flow-legend span { display: inline-flex; align-items: center; gap: .3rem; }
+.flow-legend i { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; }
+.flow-sample-key { background: #196f57; }
+.flow-track-key { background: #a34d22; }
+.flow-legend .flow-target-key { width: .9rem; border: 1px dashed #506b61; }
+.flow-status { font-size: .9rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.flow-compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .55rem; margin: .7rem 0; }
+.flow-compare-grid > div { padding: .65rem; border: 1px solid var(--line); border-radius: .5rem; background: #f5f9f6; }
+.flow-compare-grid p { margin-bottom: 0; }

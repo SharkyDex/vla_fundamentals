@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vision Transformers | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../architecture.css">
+  <script src="../architecture.js" defer></script>
+  <script src="lesson.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="index.html" aria-current="page">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>Vision Transformers</h1>
+    <p class="lede">A Vision Transformer, or ViT, turns an image into a sequence of patch tokens. The encoder then uses the same attention and feed-forward blocks to build contextual representations of the image.</p>
+    <section class="lab architecture-lab" aria-labelledby="vit-title">
+      <h2 id="vit-title">Follow an image through ViT</h2>
+      <p>Select a stage in the diagram to see what changes. The CLS switch below changes the token sequence and the classifier input.</p>
+      <figure class="vit-diagram" aria-labelledby="vit-title">
+        <ol class="vit-diagram-flow" aria-label="Image classification through a Vision Transformer">
+          <li>
+            <button class="architecture-stage vit-diagram-stage" type="button" aria-pressed="true" aria-controls="vit-0">
+              <strong>Split image</strong>
+              <span class="vit-stage-visual" aria-hidden="true"><span class="vit-mini-image"><i></i><i></i><i></i><i></i></span></span>
+              <span class="vit-stage-caption">4 × 4 pixels<br>Four 2 × 2 patches</span>
+            </button>
+          </li>
+          <li>
+            <button class="architecture-stage vit-diagram-stage" type="button" aria-pressed="false" aria-controls="vit-1">
+              <strong>Project patches</strong>
+              <span class="vit-stage-visual" aria-hidden="true"><span class="vit-mini-vectors"><i></i><i></i><i></i><i></i></span></span>
+              <span class="vit-stage-caption">Flatten each patch<br>One vector per patch</span>
+            </button>
+          </li>
+          <li>
+            <button class="architecture-stage vit-diagram-stage" type="button" aria-pressed="false" aria-controls="vit-2">
+              <strong>Build token sequence</strong>
+              <span class="vit-stage-visual" aria-hidden="true"><span class="vit-mini-tokens"><span id="vit-diagram-cls">CLS</span><span>P1</span><span>P2</span><span>P3</span><span>P4</span></span></span>
+              <span class="vit-stage-caption">Add position vectors<br><span id="vit-diagram-count">5 encoder tokens</span></span>
+            </button>
+          </li>
+          <li>
+            <button class="architecture-stage vit-diagram-stage" type="button" aria-pressed="false" aria-controls="vit-3">
+              <strong>Transformer encoder</strong>
+              <span class="vit-stage-visual" aria-hidden="true"><span class="vit-mini-block"><span>Self-attention</span><span>Feed-forward</span></span></span>
+              <span class="vit-stage-caption">Repeat encoder blocks<br>Update every token</span>
+            </button>
+          </li>
+          <li>
+            <button class="architecture-stage vit-diagram-stage" type="button" aria-pressed="false" aria-controls="vit-4">
+              <strong>Classification head</strong>
+              <span class="vit-stage-visual" aria-hidden="true"><span class="vit-mini-readout"><span id="vit-diagram-readout">CLS vector</span><span>↓</span><span>Class logits</span></span></span>
+              <span class="vit-stage-caption" id="vit-diagram-output">Read the final CLS vector</span>
+            </button>
+          </li>
+        </ol>
+      </figure>
+      <div class="architecture-stage-detail" id="vit-0">
+        <h3>Split image</h3>
+        <p>This 4 × 4 image has four non-overlapping 2 × 2 patches. Each patch stays associated with a location in the image. Click a patch to inspect its pixels.</p>
+        <p class="architecture-formula"><code>(4 / 2) × (4 / 2) = 4 patches</code></p>
+      </div>
+      <div class="architecture-stage-detail" id="vit-1" hidden>
+        <h3>Project patches</h3>
+        <p>Flatten each patch in row order and apply the same projection to make a fixed-width vector. Real models use learned projection weights. The activity uses two simple features so you can check the numbers by hand.</p>
+        <p class="architecture-formula"><code>patch embedding = projection(flattened pixels)</code></p>
+      </div>
+      <div class="architecture-stage-detail" id="vit-2" hidden>
+        <h3>Add position</h3>
+        <p>Add a position vector to each patch embedding so the encoder can tell where it came from. The original ViT also prepends a learned <a href="../tokens/index.html">CLS token</a>. The switch below lets you compare reading out CLS with pooling the patch outputs.</p>
+        <p class="architecture-formula"><code>encoder input = patch embeddings + position embeddings, with optional CLS</code></p>
+      </div>
+      <div class="architecture-stage-detail" id="vit-3" hidden>
+        <h3>Encode</h3>
+        <p>Pass the full sequence through a stack of <a href="../transformers/index.html">transformer encoder blocks</a>. Self-attention lets a patch use information from other patches. When CLS is included, attention updates it alongside the patch tokens.</p>
+      </div>
+      <div class="architecture-stage-detail" id="vit-4" hidden>
+        <h3>Read out</h3>
+        <p>With CLS enabled, the final CLS vector represents the whole image. In the pooling example, average the final patch vectors instead. A classifier can read the resulting image vector to produce class <a href="../logits/index.html">logits</a>.</p>
+      </div>
+      <div class="architecture-visual">
+        <div>
+          <h3>Choose an image patch</h3>
+          <div class="image-grid" id="vit-patches" role="group" aria-label="Patches from a four-by-four grayscale image"></div>
+        </div>
+        <div class="architecture-patch-detail" aria-live="polite">
+          <h3 id="vit-patch-label">P1 · top left</h3>
+          <p>Flattened pixels <span class="values" id="vit-pixels"></span></p>
+          <p>Patch embedding <span class="values" id="vit-vector"></span></p>
+          <p>Position vector <span class="values" id="vit-position"></span></p>
+          <p>Encoder input vector <span class="values" id="vit-input"></span></p>
+          <p class="note">This toy projection outputs the mean brightness and the bottom-row mean minus the top-row mean. The displayed position vectors are illustrative.</p>
+        </div>
+      </div>
+      <div class="architecture-readout">
+        <label><input id="vit-cls" type="checkbox" checked> Use a CLS token</label>
+        <div class="architecture-sequence" id="vit-sequence" aria-label="Encoder token sequence"></div>
+        <p id="vit-readout" class="note" aria-live="polite"></p>
+      </div>
+    </section>
+    <section class="lab" aria-labelledby="patch-size-title">
+      <h2 id="patch-size-title">How patch size changes the sequence</h2>
+      <p>With square, non-overlapping patches and evenly divisible dimensions, an image of height <em>H</em> and width <em>W</em> gives <code>(H / P) × (W / P)</code> patch tokens for patch size <em>P</em>. A 224 × 224 image with 16 × 16 patches gives 196 patch tokens, or 197 encoder tokens with CLS.</p>
+      <p class="note">The patch-based encoder and CLS setup follow the original ViT design. <a href="https://arxiv.org/abs/2010.11929">Read the Vision Transformer paper</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

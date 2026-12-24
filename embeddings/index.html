@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embeddings | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="lesson.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="index.html" aria-current="page">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>Embeddings</h1>
+    <p class="lede">An embedding is a vector of numbers that represents part of the input. Try two examples to see where those numbers come from.</p>
+    <section class="lab" aria-labelledby="word-title">
+      <h2 id="word-title">From a word to vectors</h2>
+      <p>A tokenizer splits text into tokens and gives each token an ID. An embedding table has one learned vector per ID. Looking up the ID gives the model that token’s starting vector.</p>
+      <div class="choices" role="group" aria-label="Choose a word">
+        <button type="button" class="choice" data-word="cat" aria-pressed="true">cat</button>
+        <button type="button" class="choice" data-word="dog" aria-pressed="false">dog</button>
+        <button type="button" class="choice" data-word="walking" aria-pressed="false">walking</button>
+      </div>
+      <div class="vectors" id="word-output" aria-live="polite"></div>
+      <p class="note">This example uses a made-up vocabulary and short vectors. During training, the model adjusts rows of the embedding table based on how well it predicts. Tokens can be whole words or pieces of words.</p>
+    </section>
+    <section class="lab" aria-labelledby="image-title">
+      <h2 id="image-title">From image pixels to a vector</h2>
+      <p>A vision transformer can divide an image into small patches. Each patch’s pixel values are put into a list and passed through a learned linear projection to produce an embedding. Select a patch to follow the calculation.</p>
+      <div class="patch-demo">
+        <div class="image-grid" id="image-grid" role="group" aria-label="Select a patch from the four-by-four image"></div>
+        <div class="patch-output" aria-live="polite">
+          <h3 id="patch-title">Top-left patch</h3>
+          <p>Pixels in row order <span class="values" id="pixel-values"></span></p>
+          <p>Patch embedding <span class="values" id="patch-vector"></span></p>
+          <p id="patch-math"></p>
+        </div>
+      </div>
+      <p class="note">The toy projection measures average brightness and the difference between the bottom and top rows. Real vision models learn the projection weights during training.</p>
+    </section>
+  </main>
+</body>
+</html>

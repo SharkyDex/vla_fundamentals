@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logits | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172638; background: #f4f6f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 45rem; margin: 0 auto; padding: clamp(2rem, 10vw, 6rem) 1.25rem; }
+    h1 { font: 600 clamp(3rem, 9vw, 5rem)/1 Georgia, serif; letter-spacing: -.05em; margin: 0 0 1rem; }
+    p { line-height: 1.6; }
+    main > h1 { letter-spacing: -.05em; }
+    .intro { max-width: 34rem; color: #405164; font-size: 1.125rem; margin: 0 0 2rem; }
+    .activity { background: white; border: 1px solid #d5dfdc; border-radius: 1rem; padding: clamp(1.1rem, 4vw, 2rem); }
+    label { font-weight: 650; }
+    input { width: 100%; margin: .9rem 0 1.75rem; accent-color: #136953; }
+    input:focus-visible { outline: 2px solid #136953; outline-offset: .25rem; }
+    .score { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) 2.4rem; align-items: center; gap: .65rem; margin: 0 0 .85rem; }
+    .name, .number { font-weight: 650; font-variant-numeric: tabular-nums; }
+    .number { text-align: right; }
+    .track { position: relative; height: 1.75rem; border-radius: .35rem; background: #edf2ef; }
+    .track::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid #7b938c; }
+    .bar { position: absolute; top: .25rem; bottom: .25rem; border-radius: .2rem; background: #136953; }
+    .reference .bar { background: #64798e; }
+    .scale { display: flex; justify-content: space-between; color: #536479; font-size: .8rem; margin: -.35rem 3.05rem 0 2.25rem; }
+    .result { margin: 1.35rem 0 0; padding-top: 1rem; border-top: 1px solid #d5dfdc; font-weight: 650; }
+    .formula { margin: 0 0 1rem; font-size: 1.25rem; font-weight: 650; }
+    .explain { color: #405164; margin: 0 0 1.25rem; }
+    .definitions { display: grid; gap: 1.1rem; margin: 0 0 1.75rem; }
+    .definitions h2 { font-size: 1rem; margin: 0 0 .2rem; }
+    .definitions p { margin: 0; color: #405164; }
+    .input-value { font-variant-numeric: tabular-nums; color: #136953; }
+    .calculation { margin: -.45rem 0 1rem 2.25rem; color: #405164; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .hint { margin: .4rem 0 0; color: #405164; }
+  </style>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="index.html" aria-current="page">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>Logits</h1>
+    <p class="intro">A logit is a raw score a model gives to a possible output. When you compare logits from the same prediction, a larger number means a higher-ranked output.</p>
+    <p class="formula" aria-label="z equals w 1 times x 1 plus through w n times x n, plus b"><var>z</var> = <var>w</var><sub>1</sub><var>x</var><sub>1</sub> + &hellip; + <var>w</var><sub>n</sub><var>x</var><sub>n</sub> + <var>b</var></p>
+    <p class="explain">A common final layer multiplies each input feature <var>x</var> by a learned weight <var>w</var>, adds those products, and adds a learned bias <var>b</var>. Each possible output has its own weights and bias.</p>
+    <div class="definitions">
+      <section>
+        <h2>What is an input feature?</h2>
+        <p>A feature is one number that describes part of the input. For example, a grayscale image can describe a pixel's brightness with a number from 0 (black) to 1 (white). In a deep model, the features that reach the final layer are usually numbers computed by earlier layers.</p>
+      </section>
+      <section>
+        <h2>Where do the weights and bias come from?</h2>
+        <p>During training, the model predicts outputs for examples with known answers. A loss measures how far those predictions are from the answers, and an optimizer adjusts the weights and biases to reduce that loss. A weight determines how much the logit changes when its feature increases by one. The bias is the logit's starting value when all input features are zero.</p>
+      </section>
+    </div>
+    <section class="activity" aria-label="Calculate two logits">
+      <label for="feature">Change the input feature <var>x</var> <span id="input-value" class="input-value">3</span></label>
+      <input id="feature" type="range" min="-3" max="3" step="1" value="3" aria-describedby="hint">
+      <div class="score">
+        <span class="name">A</span>
+        <div class="track" aria-hidden="true"><span id="bar-a" class="bar"></span></div>
+        <span id="number-a" class="number">+5</span>
+      </div>
+      <p id="calc-a" class="calculation">2 × (3) − 1 = 5</p>
+      <div class="score reference">
+        <span class="name">B</span>
+        <div class="track" aria-hidden="true"><span id="bar-b" class="bar"></span></div>
+        <span id="number-b" class="number">+4</span>
+      </div>
+      <p id="calc-b" class="calculation">1 × (3) + 1 = 4</p>
+      <div class="scale" aria-hidden="true"><span>−8</span><span>0</span><span>+8</span></div>
+      <p class="result" id="result" aria-live="polite">A scores higher than B.</p>
+      <p class="hint" id="hint">The weights and biases here are fixed example values. Move the slider to see what happens when only the input changes.</p>
+    </section>
+  </main>
+  <script>
+    const slider = document.getElementById('feature');
+    const inputValue = document.getElementById('input-value');
+    const result = document.getElementById('result');
+    const outputs = [
+      { id: 'a', weight: 2, bias: -1 },
+      { id: 'b', weight: 1, bias: 1 }
+    ];
+
+    function display(value) {
+      return String(value).replace('-', '−');
+    }
+
+    function showLogit({ id, weight, bias }, input) {
+      const score = weight * input + bias;
+      const bar = document.getElementById('bar-' + id);
+      document.getElementById('number-' + id).textContent = score > 0 ? '+' + score : display(score);
+      const sign = bias < 0 ? '−' : '+';
+      document.getElementById('calc-' + id).textContent =
+        weight + ' × (' + display(input) + ') ' + sign + ' ' + Math.abs(bias) + ' = ' + display(score);
+
+      bar.style.left = (50 + Math.min(score, 0) * 6.25) + '%';
+      bar.style.width = (Math.abs(score) * 6.25) + '%';
+      return score;
+    }
+
+    function update() {
+      const input = Number(slider.value);
+      inputValue.textContent = display(input);
+      const [a, b] = outputs.map(output => showLogit(output, input));
+
+      if (a === b) {
+        result.textContent = 'A and B tie at ' + display(a) + '.';
+      } else {
+        result.textContent = a > b ? 'A scores higher than B.' : 'B scores higher than A.';
+      }
+    }
+
+    slider.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>

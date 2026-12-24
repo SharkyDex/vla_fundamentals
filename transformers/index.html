@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transformers | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../architecture.css">
+  <script src="../architecture.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="index.html" aria-current="page">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>Transformers</h1>
+    <p class="lede">Attention is one operation inside a transformer. A transformer block uses it to exchange information between tokens, then applies a small neural network to update each token’s vector.</p>
+    <section class="lab architecture-lab" aria-labelledby="block-title">
+      <h2 id="block-title">Follow “The cat slept” through a block</h2>
+      <p>Select a block in the diagram to follow what happens to the three token vectors. This example shows a pre-norm block, which applies layer normalization before attention and before the feed-forward network.</p>
+      <figure class="transformer-diagram" aria-labelledby="block-title">
+        <div class="transformer-diagram-input">
+          <button type="button" class="architecture-stage" aria-pressed="true" aria-controls="block-0">
+            <strong>Input</strong><span>“The cat slept”</span>
+          </button>
+          <div class="transformer-node">Token embeddings<br>+ position information</div>
+        </div>
+        <div class="transformer-diagram-arrow" aria-hidden="true"></div>
+        <div class="transformer-diagram-stack" aria-label="One transformer block, repeated in a stack">
+          <h3>Transformer block <span>× number of layers</span></h3>
+          <div class="transformer-residual">
+            <div class="transformer-residual-path">
+              <p class="transformer-wire-label">X · input vectors</p>
+              <div class="transformer-node">Layer normalization</div>
+              <div class="transformer-down-arrow" aria-hidden="true"></div>
+              <button type="button" class="architecture-stage" aria-pressed="false" aria-controls="block-1">
+                <strong>Multi-head self-attention</strong><span>Mixes information between tokens</span>
+              </button>
+              <div class="transformer-down-arrow" aria-hidden="true"></div>
+              <div class="transformer-node transformer-add">+ Add X back</div>
+            </div>
+            <div class="transformer-skip" aria-hidden="true"><span>Skip</span></div>
+          </div>
+          <div class="transformer-down-arrow" aria-hidden="true"></div>
+          <div class="transformer-residual">
+            <div class="transformer-residual-path">
+              <p class="transformer-wire-label">Y · after attention</p>
+              <div class="transformer-node">Layer normalization</div>
+              <div class="transformer-down-arrow" aria-hidden="true"></div>
+              <button type="button" class="architecture-stage" aria-pressed="false" aria-controls="block-2">
+                <strong>Feed-forward network</strong><span>Updates each token independently</span>
+              </button>
+              <div class="transformer-down-arrow" aria-hidden="true"></div>
+              <div class="transformer-node transformer-add">+ Add Y back</div>
+            </div>
+            <div class="transformer-skip" aria-hidden="true"><span>Skip</span></div>
+          </div>
+          <p class="transformer-wire-label transformer-final">Z · updated token vectors</p>
+        </div>
+        <div class="transformer-diagram-arrow" aria-hidden="true"></div>
+        <div class="transformer-diagram-output">
+          <button type="button" class="architecture-stage" aria-pressed="false" aria-controls="block-3">
+            <strong>Output heads</strong><span>After the final block</span>
+          </button>
+          <div class="transformer-head-branches">
+            <div class="transformer-node"><strong>Language-model head</strong><br>Token vector → vocabulary logits</div>
+            <div class="transformer-node"><strong>Classification head</strong><br>Sequence vector → class logits</div>
+          </div>
+          <p class="note">Example heads. The task determines which head the model uses.</p>
+        </div>
+      </figure>
+      <div class="architecture-stage-detail" id="block-0">
+        <h3>Input</h3>
+        <p>Start with one vector for each token in “The cat slept.” This example adds a position vector so the representations carry information about word order. The block receives the full sequence as a matrix <strong>X</strong>, with one row per token.</p>
+        <p class="architecture-formula"><code>X = token embeddings + position embeddings</code></p>
+      </div>
+      <div class="architecture-stage-detail" id="block-1" hidden>
+        <h3>Self-attention</h3>
+        <p>Normalize each token’s vector, then run <a href="../attention/index.html">multi-head self-attention</a>. Each token receives a context update based on the other positions it can attend to. The residual connection adds that update back to the original sequence to get <strong>Y</strong>.</p>
+        <p class="architecture-formula"><code>Y = X + Attention(LayerNorm(X))</code></p>
+      </div>
+      <div class="architecture-stage-detail" id="block-2" hidden>
+        <h3>Feed-forward</h3>
+        <p>Normalize each row of <strong>Y</strong>, then pass it through the same small neural network, called an MLP, independently at each position. The MLP uses a nonlinear activation and projects back to the model’s original width, so its output can be added to <strong>Y</strong>.</p>
+        <p class="architecture-formula"><code>Z = Y + MLP(LayerNorm(Y))</code></p>
+      </div>
+      <div class="architecture-stage-detail" id="block-3" hidden>
+        <h3>Stack and read out</h3>
+        <p>The block outputs <strong>Z</strong>, with one updated vector per input token. After the final block, a language-model head maps each token vector to vocabulary <a href="../logits/index.html">logits</a>. For sequence classification, a head can instead map one sequence vector, obtained from a summary token or by pooling, to class logits.</p>
+        <p class="architecture-formula"><code>Z → next block → … → final representations</code></p>
+      </div>
+      <div class="architecture-sequence" aria-label="One representation per token throughout">
+        <span class="values">The</span><span class="values">cat</span><span class="values">slept</span>
+        <span class="note">3 token positions throughout the block</span>
+      </div>
+    </section>
+    <section class="lab" aria-labelledby="layouts-title">
+      <h2 id="layouts-title">Encoder and decoder layouts</h2>
+      <p><strong>Encoder-only.</strong> Each token can usually attend to every input token. The resulting vectors can support understanding tasks such as classification.</p>
+      <p><strong>Decoder-only.</strong> A causal mask lets each position attend to itself and earlier positions. The model can use that context to predict what comes next.</p>
+      <p><strong>Encoder–decoder.</strong> The encoder processes the input sequence. The decoder uses causal self-attention on its own sequence and cross-attention to read the encoder’s outputs. The original Transformer used this layout. <a href="https://arxiv.org/abs/1706.03762">Read the Transformer paper</a>.</p>
+    </section>
+    <p class="architecture-next"><a href="../vision-transformers/index.html">Next → Vision Transformers</a></p>
+  </main>
+</body>
+</html>

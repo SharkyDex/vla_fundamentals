@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Action Chunks | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script src="lesson.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="index.html" aria-current="page">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>Action Chunks</h1>
+    <p class="lede">An action chunk is an ordered list of future actions predicted together. A controller can execute the first few actions, take a fresh observation, and ask the policy for a new chunk.</p>
+    <section class="lab" aria-labelledby="chunk-title">
+      <h2 id="chunk-title">Predict four, execute two, replan</h2>
+      <p>Execute the first action, then move the target behind the mover. Execute the second action and replan to see how the next chunk responds.</p>
+      <div class="chunk-track" aria-hidden="true">
+        <div class="chunk-lane"><span class="chunk-marker chunk-mover" id="chunk-mover">Mover</span></div>
+        <div class="chunk-axis" id="chunk-axis"></div>
+        <div class="chunk-lane"><span class="chunk-marker chunk-goal" id="chunk-goal">Target</span></div>
+      </div>
+      <p class="chunk-position" id="chunk-position"></p>
+      <div class="chunk-controls">
+        <button type="button" class="choice chunk-primary" id="chunk-advance">Execute next action</button>
+        <button type="button" class="choice" id="chunk-move">Move target</button>
+        <button type="button" class="choice" id="chunk-reset">Reset</button>
+      </div>
+      <p id="chunk-status" class="chunk-status" aria-live="polite"></p>
+      <div class="chunk-plan">
+        <h3 id="chunk-plan-title">Current prediction</h3>
+        <p class="note" id="chunk-observation"></p>
+        <ol class="chunk-actions" id="chunk-actions" aria-label="Four predicted actions"></ol>
+        <p class="note" id="chunk-previous" hidden></p>
+      </div>
+      <noscript><p>Enable JavaScript to step through the example.</p></noscript>
+    </section>
+    <section class="lab" aria-labelledby="horizons-title">
+      <h2 id="horizons-title">Prediction horizon and execution horizon</h2>
+      <p>The <strong>prediction horizon</strong> is how many actions the policy outputs at once. Here it’s four. The <strong>execution horizon</strong> is how many of those actions the controller runs before getting a fresh prediction. Here it’s two.</p>
+      <p>This toy policy predicts moves along a line from the position and target it last observed. When the target moves, the remaining action scheduled for execution still comes from that observation. Replanning replaces the unused tail with four new actions based on the current positions.</p>
+    </section>
+  </main>
+</body>
+</html>

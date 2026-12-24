@@ -1,0 +1,13 @@
+.smol-expert { display: grid; gap: .18rem; padding: .55rem; border: 1px solid #a2bcad; border-radius: .5rem; background: #e9f4ec; }
+.smol-expert h3, .smol-expert p { margin: 0; text-align: center; }
+.smol-actions li { padding: 0; }
+.smol-action { display: grid; justify-items: center; gap: .24rem; width: 100%; min-height: 3.6rem; padding: .34rem .2rem; border: 0; border-radius: .36rem; background: transparent; color: var(--ink); cursor: pointer; }
+.smol-action[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); background: #eaf5ee; }
+.smol-values { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.smol-inspector { margin: .8rem 0; padding: .63rem; background: #f5f9f6; border: 1px solid var(--line); border-radius: .5rem; }
+.smol-inspector p { margin: .5rem 0 0; font-size: .88rem; }
+.smol-inspector .choices { margin: .45rem 0; }
+.smol-context { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; list-style: none; }
+.smol-context li { padding: .19rem .32rem; border-radius: .25rem; font-size: .79rem; }
+.smol-context-visible { color: #185640; background: #e1f1e8; border: 1px solid #a0bbad; }
+.smol-context-blocked { color: var(--muted); background: #f0f2f1; border: 1px dashed #9daea5; }

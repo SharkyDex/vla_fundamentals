@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>π₀ | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script src="lesson.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="index.html" aria-current="page">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>π₀</h1>
+    <p class="lede">π₀ uses a vision-language backbone and a flow matching action expert to generate a chunk of continuous robot actions. It starts with one noisy vector per future action and updates the whole chunk together.</p>
+    <section class="lab" aria-labelledby="pi-flow-title">
+      <h2 id="pi-flow-title">Observation → velocity → action chunk</h2>
+      <figure class="pi-flow" aria-labelledby="pi-flow-title">
+        <div class="pi-streams">
+          <div class="pi-stream">
+            <div class="pi-node"><strong>Camera images + instruction</strong></div>
+            <span class="pi-arrow" aria-hidden="true">↓</span>
+            <div class="pi-node"><strong>PaliGemma backbone</strong><span>Visual and language context</span></div>
+          </div>
+          <div class="pi-stream">
+            <div class="pi-node"><strong>Robot state + noisy action chunk</strong></div>
+            <span class="pi-arrow" aria-hidden="true">↓</span>
+            <div class="pi-node"><strong>State and action embeddings</strong><span>Include flow time τ with each noisy action</span></div>
+          </div>
+        </div>
+        <div class="pi-merge" aria-hidden="true">↓</div>
+        <div class="pi-node pi-expert"><strong>Action expert</strong><span>Action positions attend to the visual, language, and robot state context and to one another</span></div>
+        <div class="pi-arrow" aria-hidden="true">↓</div>
+        <div class="pi-node"><strong>Predict a velocity for every action</strong><span>Update the whole chunk and feed it back into the expert at the next flow time</span></div>
+        <div class="pi-arrow" aria-hidden="true">↓</div>
+        <div class="pi-node"><strong>Continuous action chunk</strong><span>At the end of integration, the controller can execute the planned actions</span></div>
+      </figure>
+      <p class="note">The backbone and action expert use separate weights within a shared transformer attention structure. The original paper uses 50 action positions and 10 Euler integration steps. <a href="https://arxiv.org/html/2410.24164">Read the π₀ paper</a>.</p>
+    </section>
+    <section class="lab" aria-labelledby="pi-demo-title">
+      <h2 id="pi-demo-title">Refine the whole chunk</h2>
+      <p>Start with four noisy two-dimensional actions. Each click updates all four rows. Switch the instruction to refine the same starting noise toward a different action chunk.</p>
+      <div class="pi-controls">
+        <label for="pi-task">Instruction</label>
+        <select id="pi-task"><option value="left">Move toward the left block</option><option value="right">Move toward the right block</option></select>
+        <button id="pi-step" class="choice pi-primary" type="button">Run one flow step</button>
+        <button id="pi-restart" class="choice" type="button">Restart from same noise</button>
+        <button id="pi-noise" class="choice" type="button">Draw new noise</button>
+      </div>
+      <p id="pi-status" class="pi-status" aria-live="polite"></p>
+      <ol id="pi-actions" class="pi-actions" aria-label="Four future actions in the current chunk"></ol>
+      <p id="pi-equation" class="pi-equation"></p>
+      <p class="note">Rows are future robot actions. The progress counter shows sampling steps. The robot would get its commands after sampling, when the chunk is ready. This demonstration uses a fixed tabletop observation and a toy velocity rule.</p>
+      <noscript><p>Enable JavaScript to run the flow steps.</p></noscript>
+    </section>
+    <section class="lab" aria-labelledby="pi-compare-title">
+      <h2 id="pi-compare-title">π₀ and OpenVLA</h2>
+      <table class="pi-compare">
+        <thead><tr><th scope="col">Component</th><th scope="col">π₀</th><th scope="col">OpenVLA</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Inputs</th><td>Images, instruction, and robot state</td><td>Image and instruction</td></tr>
+          <tr><th scope="row">Output representation</th><td>Continuous action chunk</td><td>Discrete tokens for one action, decoded into control values</td></tr>
+          <tr><th scope="row">Generation</th><td>Start with noise and update all action positions together using predicted velocities</td><td>Predict one vocabulary token at a time, then decode the bins</td></tr>
+        </tbody>
+      </table>
+      <p class="note"><a href="../openvla/index.html">OpenVLA lesson</a> · <a href="../flow-matching/index.html">Flow Matching lesson</a></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenVLA | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../rt-2/lesson.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script src="lesson.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="index.html" aria-current="page">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>OpenVLA</h1>
+    <p class="lede">OpenVLA takes a camera image and a language instruction and predicts seven action tokens. Two image encoders build the visual features. A Llama 2 decoder reads those features together with the instruction and predicts the action one token at a time.</p>
+    <section class="lab" aria-labelledby="openvla-flow-title">
+      <h2 id="openvla-flow-title">From camera image to control values</h2>
+      <figure class="ov-flow" aria-labelledby="openvla-flow-title">
+        <div class="ov-streams">
+          <div class="ov-stream">
+            <div class="ov-node"><strong>Camera image</strong></div>
+            <div class="ov-vision" aria-label="Two image encoders work in parallel">
+              <div class="ov-node"><strong>DINOv2</strong><span>Patch features</span></div>
+              <div class="ov-node"><strong>SigLIP</strong><span>Patch features</span></div>
+            </div>
+            <div class="ov-node"><strong>Concatenate per patch</strong><span>Join the two feature vectors along their feature dimension</span></div>
+            <div class="ov-node"><strong>Two-layer MLP projector</strong><span>Map each visual vector into the language embedding space</span></div>
+          </div>
+          <div class="ov-stream ov-language">
+            <div class="ov-node"><strong>Task instruction</strong></div>
+            <div class="ov-node"><strong>Tokenizer and embedding lookup</strong><span>Turn instruction tokens into language vectors</span></div>
+          </div>
+        </div>
+        <div class="ov-merge" aria-hidden="true">↓</div>
+        <div class="ov-node ov-backbone"><strong>Llama 2 decoder</strong><span>Read visual and instruction embeddings, then predict action tokens sequentially</span></div>
+        <div class="ov-down" aria-hidden="true">↓</div>
+        <div class="ov-node"><strong>Seven action tokens → bins → robot command</strong><span>Decode normalized bins and map them back to the robot’s action scale</span></div>
+      </figure>
+      <p class="note">OpenVLA builds on Prismatic-7B and fine-tunes on robot demonstrations. The decoder learns action prediction with the usual next-token objective, with the loss applied to the action tokens. <a href="https://arxiv.org/html/2406.09246#S3">OpenVLA paper, section 3</a>.</p>
+    </section>
+    <section class="lab" aria-labelledby="ov-demo-title">
+      <h2 id="ov-demo-title">Inspect a seven-token action</h2>
+      <p>Use the same tabletop scene as RT-2. Change the instruction or swap the blocks, then reveal the action. Click any revealed token to see its bin and decoded value.</p>
+      <div class="rt-demo">
+        <div>
+          <h3>Camera view</h3>
+          <div id="ov-scene" class="rt-scene" role="img" aria-label="Top-down tabletop camera view">
+            <div id="ov-red" class="rt-object rt-red">Red</div>
+            <div id="ov-blue" class="rt-object rt-blue">Blue</div>
+            <div class="rt-gripper ov-gripper">Gripper</div>
+          </div>
+        </div>
+        <div class="rt-demo-controls">
+          <label for="ov-instruction"><strong>Instruction</strong></label>
+          <select id="ov-instruction"><option value="red">Move toward the red block</option><option value="blue">Move toward the blue block</option></select>
+          <div class="rt-buttons">
+            <button type="button" id="ov-swap" class="choice">Swap blocks</button>
+            <button type="button" id="ov-next" class="choice rt-primary">Reveal next token</button>
+            <button type="button" id="ov-all" class="choice">Reveal all</button>
+          </div>
+          <p class="note">A toy rule supplies the outputs. The demo writes <code>A184</code> for “the action token mapped to bin 184” and uses a toy normalized range for its decoded values.</p>
+        </div>
+      </div>
+      <ol class="rt-tokens ov-tokens" id="ov-tokens" aria-label="Seven action fields"></ol>
+      <p class="ov-readout" id="ov-readout" aria-live="polite"></p>
+      <noscript><p>Enable JavaScript to inspect the example action.</p></noscript>
+    </section>
+    <section class="lab" aria-labelledby="ov-compare-title">
+      <h2 id="ov-compare-title">OpenVLA and RT-2</h2>
+      <p>Both turn robot actions into tokens and predict them with a vision-language model. The backbone, token mapping, and action format differ.</p>
+      <table class="ov-compare">
+        <thead><tr><th scope="col">Component</th><th scope="col">OpenVLA</th><th scope="col">RT-2</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Backbone</th><td>DINOv2 and SigLIP features, MLP projector, Llama 2</td><td>PaLI-X or PaLM-E variants</td></tr>
+          <tr><th scope="row">Action fields</th><td>Seven end-effector and gripper fields</td><td>Eight fields, including the termination flag</td></tr>
+          <tr><th scope="row">Action vocabulary</th><td>Repurposes the last 256 Llama vocabulary entries</td><td>Uses integer tokens in PaLI-X and repurposes tokens in PaLM-E</td></tr>
+        </tbody>
+      </table>
+      <p class="note">OpenVLA’s paper describes fitting each continuous action dimension’s quantization range between the first and ninety-ninth percentiles of the robot data. <a href="https://arxiv.org/html/2406.09246#S3.SS2">OpenVLA training details</a> · <a href="../rt-2/index.html">RT-2 lesson</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

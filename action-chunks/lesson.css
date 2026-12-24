@@ -1,0 +1,25 @@
+.chunk-track { padding: .85rem 1.45rem; margin: 1rem 0 .55rem; border: 1px solid var(--line); border-radius: .65rem; background: #f5f9f6; }
+.chunk-lane { height: 1.7rem; position: relative; }
+.chunk-marker { position: absolute; left: var(--track-position); transform: translateX(-50%); padding: .2rem .38rem; border-radius: .3rem; font-size: .73rem; font-weight: 700; white-space: nowrap; transition: left .18s ease; }
+.chunk-mover { background: var(--accent); color: white; }
+.chunk-goal { background: #f4e7c9; color: #5b431b; }
+.chunk-axis { display: flex; justify-content: space-between; position: relative; padding: .48rem 0 .24rem; font-size: .74rem; color: var(--muted); }
+.chunk-axis::before { content: ""; position: absolute; top: .2rem; left: 0; right: 0; border-top: 1px solid #9db7ab; }
+.chunk-axis span { position: relative; width: 0; display: grid; justify-content: center; }
+.chunk-axis span::before { content: ""; position: absolute; left: 0; top: -.38rem; height: .22rem; border-left: 1px solid #9db7ab; }
+.chunk-position { font-variant-numeric: tabular-nums; font-size: .87rem; }
+.chunk-controls { display: flex; flex-wrap: wrap; gap: .45rem; margin: .85rem 0 .55rem; }
+.chunk-controls button { min-height: 2.65rem; }
+.chunk-controls .chunk-primary { color: white; background: var(--accent); border-color: var(--accent); font-weight: 650; }
+.chunk-status { min-height: 1.6em; font-weight: 600; }
+.chunk-plan { border-top: 1px solid var(--line); padding-top: .8rem; }
+.chunk-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; margin: .65rem 0; list-style: none; padding: 0; }
+.chunk-action { display: grid; gap: .25rem; min-width: 0; align-content: start; justify-items: start; padding: .46rem; border: 1px solid var(--line); border-radius: .45rem; font-size: .78rem; color: var(--muted); }
+.chunk-action strong { color: var(--ink); font-size: 1rem; }
+.chunk-action.scheduled { background: #f2f8f4; border-color: #a7c4b5; }
+.chunk-action.executed { background: #e4f2e9; border-color: #8db69f; }
+.chunk-action.preview { border-style: dashed; }
+.chunk-badge { color: var(--accent); font-weight: 650; }
+.preview .chunk-badge { color: var(--muted); }
+@media (max-width: 28rem) { .chunk-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .chunk-marker { transition: none; } }

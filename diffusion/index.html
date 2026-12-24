@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diffusion | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script src="lesson.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="index.html" aria-current="page">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>Diffusion</h1>
+    <p class="lede">Diffusion gradually corrupts data with noise. A denoiser takes a noisy input and its noise level, then estimates how to move one step toward a cleaner version.</p>
+    <section class="lab" aria-labelledby="diffusion-title">
+      <h2 id="diffusion-title">Add noise, then reverse direction</h2>
+      <p>Pick a shape and add noise several times. Then click <strong>Denoise one step</strong> to watch the current image move toward the clean estimate.</p>
+      <div class="diffusion-controls">
+        <label for="diffusion-shape">Starting image</label>
+        <select id="diffusion-shape"><option value="0">Ring</option><option value="1">Cross</option><option value="2">Diamond</option></select>
+        <button type="button" class="choice diffusion-forward" id="diffusion-forward">Add noise</button>
+        <button type="button" class="choice" id="diffusion-reverse" disabled>Denoise one step</button>
+        <button type="button" class="choice" id="diffusion-reset">Reset</button>
+      </div>
+      <ol id="diffusion-levels" class="diffusion-levels" aria-label="Noise levels from clean to most noisy"></ol>
+      <p class="diffusion-status" id="diffusion-status" aria-live="polite"></p>
+      <div class="diffusion-frames">
+        <figure>
+          <figcaption>Starting image</figcaption>
+          <div class="diffusion-image" id="diffusion-original" role="img" aria-label="Starting image"></div>
+        </figure>
+        <figure>
+          <figcaption>Current image</figcaption>
+          <div class="diffusion-image" id="diffusion-current" role="img" aria-label="Current image at noise level 0"></div>
+        </figure>
+        <figure>
+          <figcaption>Estimated clean image</figcaption>
+          <div class="diffusion-image" id="diffusion-estimate" role="img" aria-label="Denoiser's clean image estimate"></div>
+        </figure>
+      </div>
+      <p class="note">This toy denoiser knows three possible shapes and estimates a clean image from the current noisy pixels and the noise level. It can favor a different shape when the image gets very noisy. A real diffusion model learns its denoising behavior during training.</p>
+      <noscript><p>Enable JavaScript to step through the example.</p></noscript>
+    </section>
+    <section class="lab" aria-labelledby="diffusion-math-title">
+      <h2 id="diffusion-math-title">What changes at each step</h2>
+      <p><strong>Forward.</strong> Shrink the current signal and add fresh Gaussian noise. A noise schedule sets how much signal to keep at each step.</p>
+      <p><strong>Reverse.</strong> Estimate what the clean image could be from the current noisy image. Use that estimate to take one step to the next lower noise level. Repeat until reaching the clean end of the schedule.</p>
+      <details class="diffusion-math">
+        <summary>Show the step formulas</summary>
+        <p>At level <em>t</em>, write <code>xₜ = sₜx₀ + nₜε</code>, where <code>sₜ = √āₜ</code> and <code>nₜ = √(1 − āₜ)</code>. Here <code>āₜ</code> is the cumulative signal coefficient before taking the square root.</p>
+        <p>The denoiser estimates <code>x̂₀</code>, then infers the residual noise as <code>ε̂ = (xₜ − sₜx̂₀) / nₜ</code>. The demo takes a deterministic reverse step using <code>xₜ₋₁ = sₜ₋₁x̂₀ + nₜ₋₁ε̂</code>.</p>
+      </details>
+      <p class="note"><a href="https://arxiv.org/abs/2006.11239">DDPM paper</a> · <a href="https://arxiv.org/abs/2010.02502">DDIM paper</a></p>
+    </section>
+  </main>
+</body>
+</html>

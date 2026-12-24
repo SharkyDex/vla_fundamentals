@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SigLIP | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../image-text.css">
+  <script src="../image-text.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body data-image-text-model="siglip">
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="index.html" aria-current="page">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="../vaes/index.html">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>SigLIP</h1>
+    <p class="lede">SigLIP also learns to match images with text in a shared embedding space. Its training loss applies a sigmoid to each image–text score independently.</p>
+
+    <section class="lab" aria-labelledby="match-title">
+      <h2 id="match-title">Each pair gets its own score</h2>
+      <p>Choose a picture, then add <strong>“a photo of a pet.”</strong> Watch the new score appear while the existing pair scores stay the same.</p>
+      <div class="match-controls">
+        <div>
+          <h3>Picture</h3>
+          <div class="match-pictures" role="group" aria-label="Choose a picture">
+            <button type="button" class="choice match-picture" data-image="0" aria-pressed="true"><span aria-hidden="true">🐱</span>Cat</button>
+            <button type="button" class="choice match-picture" data-image="1" aria-pressed="false"><span aria-hidden="true">🐶</span>Dog</button>
+          </div>
+        </div>
+        <div class="match-captions">
+          <h3>Captions</h3>
+          <label><input type="checkbox" id="match-extra"> Include “a photo of a pet”</label>
+          <ul id="match-scores" class="match-scores" aria-label="Independent sigmoid scores"></ul>
+          <p class="note" id="match-summary" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <details class="match-math">
+        <summary>See the embeddings and calculation for the selected caption</summary>
+        <div class="match-encoders">
+          <div><strong id="match-image-label"></strong><span>Image encoder → unit vector</span><code id="match-image-vector"></code></div>
+          <div><strong id="match-text-label"></strong><span>Text encoder → unit vector</span><code id="match-text-vector"></code></div>
+        </div>
+        <ol class="match-calculation">
+          <li><strong>Dot product</strong> <code id="match-dot"></code></li>
+          <li><strong>Logit</strong> <code id="match-logit"></code></li>
+          <li><strong>Sigmoid</strong> <code id="match-score"></code></li>
+        </ol>
+      </details>
+      <p class="note">The pictures use illustrative two-number embeddings with a fixed scale of 4 and bias of −2.5. A trained model learns its representations and scoring parameters. Calculations use unrounded values.</p>
+      <noscript><p>Enable JavaScript to try the matching activity.</p></noscript>
+      <template id="match-row">
+        <li>
+          <button class="match-caption-button" type="button">
+            <span class="match-caption-label"></span>
+            <strong class="match-percent"></strong>
+            <span class="match-track" aria-hidden="true"><span></span></span>
+          </button>
+        </li>
+      </template>
+    </section>
+
+    <section class="lab" aria-labelledby="match-flow-title">
+      <h2 id="match-flow-title">From inputs to match scores</h2>
+      <p>The two encoders put images and captions into the same embedding space. Each matrix cell compares one image with one caption. Choose a picture or add the pet caption above to see the matrices update.</p>
+      <figure class="match-flow" aria-labelledby="match-flow-title">
+        <div class="match-flow-encoders" aria-label="Image and text encoder paths">
+          <div class="match-flow-path">
+            <div class="match-flow-node"><strong>Image</strong><span id="match-flow-image"></span></div>
+            <span class="match-flow-arrow" aria-hidden="true">↓</span>
+            <div class="match-flow-node"><strong>Image encoder + projection</strong><span>Unit image embedding</span><code id="match-flow-image-vector"></code></div>
+          </div>
+          <div class="match-flow-path">
+            <div class="match-flow-node"><strong>Text</strong><span id="match-flow-caption"></span></div>
+            <span class="match-flow-arrow" aria-hidden="true">↓</span>
+            <div class="match-flow-node"><strong>Text encoder + projection</strong><span>Unit text embedding</span><code id="match-flow-text-vector"></code></div>
+          </div>
+        </div>
+        <div class="match-flow-merge" aria-hidden="true">↓</div>
+        <div class="match-flow-node match-flow-dot">
+          <strong>Compare every image with every caption</strong>
+          <span>Stack the embeddings, then multiply <code>S = I × Tᵀ</code>. Each entry is a dot product between two unit vectors.</span>
+        </div>
+        <div class="match-flow-comparison">
+          <div class="match-flow-node">
+            <table class="match-flow-table">
+              <caption>Similarity matrix · S</caption>
+              <thead><tr id="match-flow-sim-head"></tr></thead>
+              <tbody id="match-flow-sim-body"></tbody>
+            </table>
+          </div>
+          <div class="match-flow-operation">
+            <span class="match-flow-forward" aria-hidden="true"></span>
+            <strong>Sigmoid</strong>
+            <span>Scale the similarities, add a bias, then transform each cell on its own.</span>
+            <code>L = 4S − 2.5</code>
+          </div>
+          <div class="match-flow-node">
+
+            <table class="match-flow-table">
+              <caption id="match-flow-score-caption">Independent pair scores</caption>
+              <thead><tr id="match-flow-score-head"></tr></thead>
+              <tbody id="match-flow-score-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <figcaption class="note">The outlined cell is the pair selected in the activity. Adding a caption adds a column and leaves the existing sigmoid scores unchanged.</figcaption>
+      </figure>
+    </section>
+
+    <section class="lab" aria-labelledby="training-title">
+      <h2 id="training-title">How SigLIP learns to match</h2>
+      <p>During training, a known image–text pair gets a positive label and sampled mismatches get negative labels. SigLIP uses a binary sigmoid loss on each pair’s scaled similarity plus a learned bias. It aggregates the losses to update the encoders.</p>
+      <p>The activity uses the same dot products as the CLIP page. Sigmoid transforms one pair’s logit at a time, so the scores need not add to 100%. Adding a caption leaves the other scores unchanged for the fixed embeddings. <a href="https://arxiv.org/abs/2303.15343">Read the SigLIP paper</a>.</p>
+    </section>
+    <p class="match-next"><a href="../clip/index.html">Compare with CLIP →</a></p>
+  </main>
+</body>
+</html>

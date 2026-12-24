@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Variational Autoencoders | VLA Fundamentals</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script src="lesson.js" defer></script>
+  <script src="../site-nav.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><nav aria-label="Main navigation">
+    <a class="site-name" href="../index.html">VLA Fundamentals</a>
+      <details class="lesson-menu">
+        <summary>Lessons</summary>
+        <div class="lesson-menu-panel">
+          <div><strong>Fundamentals</strong>
+            <a href="../logits/index.html">Logits</a>
+            <a href="../embeddings/index.html">Embeddings</a>
+            <a href="../tokens/index.html">Tokens</a>
+            <a href="../attention/index.html">Attention</a>
+            <a href="../transformers/index.html">Transformers</a>
+            <a href="../vision-transformers/index.html">Vision Transformers</a>
+            <a href="../clip/index.html">CLIP</a>
+            <a href="../siglip/index.html">SigLIP</a>
+            <a href="../action-chunks/index.html">Action Chunks</a>
+            <a href="index.html" aria-current="page">VAEs</a>
+            <a href="../diffusion/index.html">Diffusion</a>
+            <a href="../flow-matching/index.html">Flow Matching</a>
+          </div>
+          <div><strong>VLA architectures</strong>
+            <a href="../rt-2/index.html">RT-2</a>
+            <a href="../openvla/index.html">OpenVLA</a>
+            <a href="../pi-0/index.html">π₀</a>
+            <a href="../smolvla/index.html">SmolVLA</a>
+          </div>
+        </div>
+      </details>
+  </nav></header>
+  <main>
+    <h1>Variational Autoencoders</h1>
+    <p class="lede">A variational autoencoder, or VAE, encodes an input as a distribution over latent values. A sample from that distribution gives the decoder a compact representation to reconstruct from.</p>
+    <section class="lab" aria-labelledby="vae-title">
+      <h2 id="vae-title">Encode, sample, and reconstruct</h2>
+      <p>Change the image brightness to move the distribution. Then keep the input fixed and sample again to see how different latent values change the reconstruction.</p>
+      <div class="vae-controls">
+        <label for="vae-brightness">Input brightness <output id="vae-brightness-value"></output></label>
+        <input id="vae-brightness" type="range" min="0" max="100" step="1" value="62">
+        <button id="vae-sample" type="button" class="choice vae-primary">Sample again</button>
+        <button id="vae-mean" type="button" class="choice">Use the mean</button>
+      </div>
+      <figure class="vae-pipeline" aria-label="Input image, Gaussian latent distribution and sample, reconstructed image">
+        <div class="vae-card">
+          <h3>Input image</h3>
+          <div id="vae-input" class="vae-image" role="img" aria-label="Input image"></div>
+          <p class="note">16 grayscale pixels</p>
+        </div>
+        <div class="vae-arrow" aria-hidden="true"></div>
+        <div class="vae-card vae-latent">
+          <h3>Encoder → latent distribution</h3>
+          <p class="vae-distribution" id="vae-distribution"></p>
+          <canvas id="vae-plot" aria-hidden="true"></canvas>
+          <div class="vae-legend" aria-hidden="true"><span>Dashed line · mean</span><span>Dot · sample</span></div>
+          <p class="vae-equation"><code id="vae-equation"></code></p>
+        </div>
+        <div class="vae-arrow" aria-hidden="true"></div>
+        <div class="vae-card">
+          <h3>Decoder → reconstruction</h3>
+          <div id="vae-output" class="vae-image" role="img" aria-label="Reconstructed image"></div>
+          <p class="note" id="vae-output-brightness"></p>
+        </div>
+      </figure>
+      <p class="note">This toy encoder and decoder use fixed formulas for a single latent dimension. Real VAEs learn their parameters and typically use many latent dimensions.</p>
+      <p class="vae-sr-only" id="vae-status" aria-live="polite"></p>
+      <noscript><p>Enable JavaScript to sample and reconstruct the image.</p></noscript>
+    </section>
+    <section class="lab" aria-labelledby="vae-training-title">
+      <h2 id="vae-training-title">What the VAE learns</h2>
+      <p>The encoder predicts a mean <strong>μ</strong> and standard deviation <strong>σ</strong> for each latent dimension. Draw noise <strong>ε</strong> from a standard normal distribution, then compute <code>z = μ + σ × ε</code>. The decoder uses <strong>z</strong> to reconstruct the input. Setting <strong>ε</strong> to zero lets you see what decoding the mean looks like.</p>
+      <p>Training balances two objectives. The reconstruction term rewards preserving the input. The KL term encourages the encoder’s latent distributions to stay close to a chosen prior, often a standard normal. <a href="https://arxiv.org/abs/1312.6114">Read the original VAE paper</a>.</p>
+    </section>
+  </main>
+</body>
+</html>
