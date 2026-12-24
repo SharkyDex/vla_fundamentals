@@ -103,7 +103,14 @@ button.token-chip:focus-visible, .visual-patch:focus-visible { outline: 2px dash
   background: radial-gradient(ellipse at 94% 0%, #26594b, transparent 58%), #11392f;
   color: #f5faf6;
 }
-.landing-hero h1 { max-width: none; font-size: clamp(2.75rem, 7vw, 5.35rem); line-height: .98; }
+.landing-hero-copy { container-type: inline-size; }
+.landing-hero h1 {
+  max-width: none;
+  font-size: clamp(1.9rem, 5vw, 4.25rem);
+  font-size: clamp(1.8rem, 12.6cqi, 4.75rem);
+  overflow-wrap: anywhere;
+  line-height: .98;
+}
 .landing-hero p { max-width: 41ch; margin: 1.1rem 0 1.45rem; color: #d4e8dc; font-size: clamp(1rem, 2vw, 1.15rem); }
 .landing-cta { display: flex; flex-wrap: wrap; gap: .6rem; }
 .landing-cta a {
